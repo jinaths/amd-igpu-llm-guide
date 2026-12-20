@@ -1,0 +1,57 @@
+# llama-swap config for a Radeon 780M (gfx1103) box with 32 GB RAM, GTT raised to 26 GiB.
+# One model is resident at a time; llama-swap starts the right llama-server on the first
+# request for a model name and stops it after `ttl` seconds idle.
+#
+# Measured on llama.cpp b13527, Mesa 26.3.2 RADV, kernel 7.0. Numbers in comments are
+# generation tok/s for code / prose / short prompts through the API (see results/).
+# Adjust paths, context sizes and which models you keep. Re-measure on your own box.
+healthCheckTimeout: 300
+
+macros:
+  # --load-mode none: copy weights into GPU-visible memory instead of mmap (no page-cache double use).
+  # --cache-ram: the default is 8192 MiB of host-RAM prompt cache that grows with every new
+  #   conversation; with a 23 GB model loaded that OOM-kills the server. Cap it.
+  "server": /opt/llama.cpp/build-vulkan/bin/llama-server --port ${PORT} --host 127.0.0.1 -ngl 99 -t 8 --jinja -fa on -b 2048 -ub 2048 --cache-ram 2048 --load-mode none
+  # For models with a big lookup table (Qwen4's n-gram "Engram"): mmap so the table stays on SSD.
+  "server-mmap": /opt/llama.cpp/build-vulkan/bin/llama-server --port ${PORT} --host 127.0.0.1 -ngl 99 -t 8 --jinja -fa on -b 2048 -ub 2048 --cache-ram 2048 --load-mode mmap
+
+models:
+  "qwen3.6-35b-fast":
+    # EXPERIMENTAL fork build (AaronWangTT/llama.cpp, branch QWen3.6-35B-A3B-Fast), ROCm 10.2 HIP,
+    # gfx1103 kernels. MTP draft 3: 45 / 35 / 37 tok/s, pp2048 964 (Vulkan: 35 / 30 / 32, pp 584).
+    # ROCm needs ~1.6 GB more host RAM than Vulkan, so 32K context and a 1 GB prompt cache here.
+    # NEVER put TEMP in this env: it makes the HIP runtime report "out of memory" at startup.
+    cmd: /opt/llama-fast/build/bin/llama-server --port ${PORT} --host 127.0.0.1 -ngl 99 -t 8 --jinja -fa on -b 2048 -ub 2048 --cache-ram 1024 -kvu -m /models/Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf -c 32768 --spec-type draft-mtp --spec-draft-n-max 3
+    env:
+      - "LD_LIBRARY_PATH=/opt/rocm/core-10.2/lib"
+    ttl: 1800
+
+  "qwen3.6-35b":
+    # Stock Vulkan, 64K context. unsloth Qwen3.6-35B-A3B MTP UD-Q4_K_XL (22.9 GB, MTP head built in).
+    # MTP draft 2: 35 / 30 / 32 tok/s (24.6 without MTP), pp2048 583.
+    cmd: ${server} -m /models/Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf -c 65536 --spec-type draft-mtp --spec-draft-n-max 2
+    ttl: 1800
+
+  "qwen4-35b":
+    # unsloth Qwen4-35B-A3B UD-IQ4_XS (20.5 GB + 11.5 GB n-gram table in split 2).
+    # The table stays on SSD (mmap + -ot ... =CPU). MTP draft 2: 34 / 28 / 28 tok/s, pp2048 429.
+    # GGML_VK_PREFER_HOST_MEMORY=1 is REQUIRED with a small UMA carve-out: without it the driver
+    # fills the 1 GB carve-out, logs "Couldn't update BO_VA (-12)" and the next load hangs until reboot.
+    cmd: ${server-mmap} -m /models/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 65536 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2
+    env:
+      - "GGML_VK_PREFER_HOST_MEMORY=1"
+    ttl: 1800
+
+  "gemma-4-26b":
+    # Gemma 4 26B-A4B QAT UD-Q4_K_XL + separate MTP head file (-md). Draft 2: 45 / 42 / 46 tok/s, pp2048 731-760.
+    cmd: ${server} -m /models/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf -c 32768 -ctk q8_0 -ctv q8_0 -md /models/mtp-gemma-4-26B-A4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 2
+    env:
+      - "RADV_PERFTEST=nogttspill"   # +3% prompt speed on this model, generation unchanged
+    ttl: 1800
+
+  "gpt-oss-20b":
+    # gpt-oss-20b MXFP4, full 128K context. EAGLE-3 and n-gram drafting gave no net gain. ~30 tok/s, pp2048 800-824.
+    cmd: ${server} -m /models/gpt-oss-20b-MXFP4.gguf -c 131072
+    env:
+      - "RADV_PERFTEST=nogttspill"
+    ttl: 1800

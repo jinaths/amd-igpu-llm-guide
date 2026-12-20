@@ -1,0 +1,15 @@
+[Unit]
+Description=llama-swap (OpenAI-compatible router that starts/stops llama-server per model)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# --watch-config reloads the YAML on save; models are (re)started on the next request.
+# Listen on all interfaces only if a firewall limits who can reach port 8080.
+ExecStart=/opt/llama-swap/llama-swap --config /etc/llama-swap/config.yaml --listen 0.0.0.0:8080 --watch-config
+Restart=on-failure
+RestartSec=5
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+*.gguf
+*.log
+bench-raw/
+__pycache__/
+.env
+*.env
+!configs/*.env.example

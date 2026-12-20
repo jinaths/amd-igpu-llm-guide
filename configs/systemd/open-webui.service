@@ -1,0 +1,16 @@
+[Unit]
+Description=Open WebUI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=openwebui
+Group=openwebui
+WorkingDirectory=/opt/open-webui
+EnvironmentFile=/etc/open-webui.env
+ExecStart=/opt/open-webui/venv/bin/open-webui serve --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
