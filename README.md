@@ -1,5 +1,11 @@
 # Local LLMs on AMD integrated graphics
 
+![Radeon 780M](https://img.shields.io/badge/GPU-Radeon%20780M%20(gfx1103)-ed1c24)
+![llama.cpp](https://img.shields.io/badge/llama.cpp-b13527-blue)
+![Mesa](https://img.shields.io/badge/Mesa%20RADV-26.3-blue)
+![Last measured](https://img.shields.io/badge/last%20measured-2026--12--20-success)
+![License](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-lightgrey)
+
 **A measured guide to running and tuning large language models on AMD iGPUs (Radeon 780M,
 760M, 880M/890M and similar) with llama.cpp, llama-swap and Open WebUI.**
 
@@ -8,6 +14,10 @@ A mini PC with a Ryzen 7 8845HS and 32 GB of DDR5 has no graphics card, yet it s
 faster than most people read, private, and quiet at about 50 W. This repo is everything
 that took it from a first 24 tok/s to that, with every number measured, the scripts used
 to measure them, and the failures that cost the most time.
+
+Most AMD-iGPU LLM guides target the 128 GB Strix Halo. This one is for the far more common
+**Ryzen 7040/8040-class mini PC or laptop with 32 GB**: what fits, what's fast, and which small
+models are actually smart, with a quality spot-check next to every speed number.
 
 > Reference box: Minisforum UM880 Plus · Ryzen 7 PRO 8845HS · Radeon 780M (RDNA3, gfx1103) ·
 > 2 × 16 GB DDR5-5600 · Linux (kernel 7.0) · llama.cpp b13527 · Mesa 26.3.
@@ -18,6 +28,7 @@ to measure them, and the failures that cost the most time.
 ## Contents
 
 - [Results at a glance](#results-at-a-glance)
+- [Which model should I run?](#which-model-should-i-run)
 - [The ten things that mattered](#the-ten-things-that-mattered)
 - [How it fits together](#how-it-fits-together)
 - [Quick start](#quick-start)
@@ -26,6 +37,7 @@ to measure them, and the failures that cost the most time.
 - [Documentation](#documentation)
 - [What did not help](#what-did-not-help)
 - [Caveats](#caveats)
+- [Related projects](#related-projects)
 - [Credits](#credits)
 - [License](#license)
 
@@ -33,15 +45,19 @@ to measure them, and the failures that cost the most time.
 
 ## Results at a glance
 
-Generation speed through the OpenAI-compatible API, three prompt types (code / prose /
-short answer), greedy decoding, thinking off. Prompt speed from `llama-bench` (pp2048).
-Full tables and methodology: [results/um880-780m.md](results/um880-780m.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
+  <img alt="Bar chart of generation speed: Gemma 4 E2B with MTP 90 tok/s, LFM2.5-8B IQ3_XXS 83, LFM2.5-8B Q4_K_M 67, Gemma 4 E4B 52, LFM2.5-24B 46, Gemma 4 26B 44, Qwen3.6-35B fork 39, Qwen4-35B 35, Qwen3.6-35B Vulkan 31, gpt-oss-20b 30" src="assets/speed-light.svg">
+</picture>
+
+The big models, untuned vs tuned (code / prose / short answer, greedy, thinking off; prompt
+speed from `llama-bench` pp2048). Full tables and methodology: [results/um880-780m.md](results/um880-780m.md).
 
 | Model | Size on disk | Untuned | **Tuned** | Prompt tok/s | What made the difference |
 |---|---|---|---|---|---|
 | **Qwen3.6-35B-A3B** | 22.9 GB | 23 / 24 / 24 | **45 / 35 / 37** | 964 | gfx1103 fork build + MTP draft 3 |
 | **Gemma 4 26B-A4B** | 14.3 GB | ~32 | **45 / 42 / 46** | 760 | MTP head file, draft 2; flash attention + batch 2048 |
-| Qwen4-35B-A3B | 20.5 GB (+11.5 GB table on SSD) | 22 / 23 / 22 | 33 / 28 / 30 | 429 | MTP draft 2; one env var to stop a driver hang |
+| Qwen4-35B-A3B | 15.5 GB (+11.5 GB table on SSD) | 22 / 23 / 22 | 38 / 33 / 33 | 404 | GSQ-RCO IQ3_XXS quant + MTP draft 2; one env var to stop a driver hang |
 | gpt-oss-20b | 12.1 GB | 29 / 30 / 30 | ~30 | 824 | Mesa 26.3 (+15% prompt); speculation didn't help |
 
 Gains along the way, Qwen3.6-35B as the example:
@@ -56,17 +72,25 @@ first run, Vulkan, defaults                     23–24 tok/s
 
 Sustained 20-minute load: 33.4 tok/s average with no throttling (45–56 W package, ≤ 76 °C).
 
-**Round 3 additions** ([details](results/um880-780m.md#8-round-3-dense-arete-27b-gsq-rco-quants-dflash2--dspark-drafters-lfm25)):
+## Which model should I run?
 
-| Setup | code / prose / short | Takeaway |
-|---|---|---|
-| Qwen3.6-35B fork + **DFlash2 drafter**, draft 3 | **53 / 36 / 38**; thinking on **45 / 48 / 47** | Fastest smart setup; needs ~1.5 GB more memory, so trim context/slots |
-| Qwen4-35B **GSQ-RCO IQ3_XXS** + MTP | 38 / 33 / 33 | +10–16% over the usual 4-bit file at the publisher's reported full quality |
-| LFM2.5-8B-A1B (1.5B active) | 65 / 69 / 68 | Fastest model tested; nothing reached 80 |
-| LFM2.5-24B-A2B | 45 / 46 / 46 | Matches the tuned 35B models with no drafter, in 13.5 GB |
-| Arete-27B dense | 4.7 → 9–17 with DFlash2 | Dense models are bandwidth-bound; drafters help them most |
+Measured on the reference box, generation tok/s code / prose / short. **Spot-check** = 40 GSM8K
+math problems, 12 coding tasks run against asserts, 8 tool-call prompts
+([scripts/qcheck.sh](scripts/qcheck.sh)); "—" = not checked.
 
-**Round 4, small models at 80+** ([details](results/um880-780m.md#9-round-4-small-models-the-80-toks-hunt)): **Gemma 4 E2B + MTP head runs 82–97 tok/s with thinking on** and scored close to Qwen3.6-35B on a math/code/tool-call spot-check. LFM2.5-8B-A1B at UD-IQ3_XXS gives 82–83. Gemma 4 E4B + MTP matched the 35B model's spot-check score at ~50 tok/s.
+| If you want | Run | Gen tok/s | Spot-check | Disk |
+|---|---|---|---|---|
+| The best answers | Qwen3.6-35B-A3B + MTP (gfx1103 fork; Vulkan for 64K context) | 45 / 35 / 37 | 38 / 11 / 8 | 22.9 GB |
+| A strong all-rounder with RAM to spare | Gemma 4 26B-A4B + MTP head | 45 / 42 / 46 | — | 14.5 GB |
+| Big-model quality in 5 GB | **Gemma 4 E4B + MTP head** | 56 / 48 / 52 | **38 / 12 / 8** | 5.1 GB |
+| **80+ tok/s** that is still smart | **Gemma 4 E2B + MTP head**, draft 3 | **90 / 82 / 97** | 36 / 10 / 7 | 3.2 GB |
+| 80+ with no drafter | LFM2.5-8B-A1B UD-IQ3_XXS (always thinks) | 82 / 83 / 83 | 37 / 9 / 6 | 3.3 GB |
+| The longest context | gpt-oss-20b (128K) | 29 / 30 / 30 | — | 12.1 GB |
+
+The small models were checked with thinking on. The spot-check is a sanity check, not a
+benchmark: 60 items, one seed. Every variant tested and why each was kept or dropped:
+[results §10](results/um880-780m.md#10-final-lineup-and-every-variant-tested). More picks and
+the reasoning: [docs/06-models.md](docs/06-models.md).
 
 ---
 
@@ -105,7 +129,7 @@ flowchart LR
   A[Browsers on the LAN] -->|http :8080| W[Open WebUI]
   C[Scripts, IDEs, agents] -->|OpenAI API /v1| S
   W -->|OpenAI API /v1| S[llama-swap :8080]
-  S -->|starts / stops one at a time| V[llama-server<br/>Vulkan build<br/>Gemma 4, Qwen4, gpt-oss]
+  S -->|starts / stops one at a time| V[llama-server<br/>Vulkan build<br/>Gemma 4, Qwen4, LFM2.5, gpt-oss]
   S --> F[llama-server<br/>gfx1103 fork, ROCm<br/>Qwen3.6-35B]
   V --> G[(Radeon 780M<br/>26 GiB GTT in system RAM)]
   F --> G
@@ -148,11 +172,16 @@ sudo apt install build-essential cmake git ccache libvulkan-dev glslc mesa-vulka
 REF=b13527 ./scripts/build-llamacpp.sh vulkan
 ```
 
-**5. Get a model.** Gemma 4 26B is the easiest strong start (14 GB, plenty of headroom):
+**5. Get a model.** Gemma 4 26B is the easiest strong start (14 GB, plenty of headroom);
+Gemma 4 E2B is the fast one (3 GB):
 ```bash
-sudo mkdir -p /models && cd /models
-# Gemma 4 26B-A4B QAT UD-Q4_K_XL and its MTP head, from unsloth on Hugging Face
-# (check the repos for the current file names)
+sudo mkdir -p /models && sudo chown "$USER" /models && cd /models
+HF=https://huggingface.co/unsloth
+curl -LO $HF/gemma-4-26B-A4B-it-qat-GGUF/resolve/main/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
+curl -LO $HF/gemma-4-26B-A4B-it-qat-GGUF/resolve/main/mtp-gemma-4-26B-A4B-it.gguf
+# fast pick:
+curl -LO $HF/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf
+curl -LO $HF/gemma-4-E2B-it-GGUF/resolve/main/mtp-gemma-4-E2B-it.gguf
 ```
 
 **6. Benchmark it:**
@@ -194,6 +223,7 @@ RAM matters as much as the GPU: dual-channel at the highest rated speed, and eno
 
 ```
 README.md                     this page
+assets/                       speed chart (light/dark SVG)
 docs/
   01-the-bandwidth-rule.md    why MoE, what can and cannot speed up generation
   02-host-prerequisites.md    GTT / UMA, BIOS, Mesa, ROCm, containers
@@ -251,6 +281,8 @@ configs/
 | Very long contexts on the 35B models (256K) | Runs the host out of RAM |
 | Strata engine | Built for models bigger than GPU memory; slower here, Qwen4 loader failed |
 | `GGML_VK_FORCE_MMVQ` | No change |
+| 2-bit quants to chase speed (LFM2.5-8B UD-Q2_K_XL) | 91–94 tok/s, but the spot-check fell from 37/12/6 to 32/8/6 |
+| Tiny models (LFM2.5-1.2B, Qwen3.5-2B) | 70–100 tok/s, but 6/40 and 18/40 on math |
 
 ---
 
@@ -262,9 +294,22 @@ configs/
   same chip have been reported to throttle to half speed after ~8 minutes.
 - **The gfx1103 fork** is one developer's unmerged branch. It's in production on the reference
   box with a stock fallback profile, but treat it as experimental.
-- **Model quality is not benchmarked here**, only speed. Quality notes quote the model publishers.
+- **Quality is spot-checked, not benchmarked.** 60 items with one seed separates "usable" from
+  "broken", not close models. Bigger quality claims quote the model publishers.
 
 ---
+
+## Related projects
+
+| Project | Focus | When to use it instead |
+|---|---|---|
+| [kyuz0/amd-strix-halo-toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) | Prebuilt llama.cpp Vulkan/ROCm containers for Strix Halo | You have a Ryzen AI Max (gfx1151) and want containers |
+| [lhl/strix-halo-testing](https://github.com/lhl/strix-halo-testing) | Strix Halo test scripts and benchmarks | Strix Halo deep dives |
+| [likelovewant/ollama-for-amd](https://github.com/likelovewant/ollama-for-amd) | Ollama with gfx1103 and other unsupported AMD targets | You want Ollama rather than llama.cpp |
+| [likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU](https://github.com/likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU) | ROCm libraries for the 780M on Windows | Windows + ROCm |
+| [isc30/ryzen-gpu-passthrough-proxmox](https://github.com/isc30/ryzen-gpu-passthrough-proxmox) | 680M/780M passthrough to a Proxmox **VM** | You need a VM; this repo uses an LXC container instead |
+| [busterwood/shifter-780m](https://github.com/busterwood/shifter-780m) | A custom Vulkan inference engine for the 780M | Trying a non-llama.cpp engine |
+| [Gygeek/Framework-strix-halo-llm-setup](https://github.com/Gygeek/Framework-strix-halo-llm-setup) | BIOS, GTT, ROCm on a Framework Strix Halo | Framework Desktop owners |
 
 ## Credits
 

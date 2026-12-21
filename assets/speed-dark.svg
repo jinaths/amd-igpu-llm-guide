@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 428" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="428" fill="#191919"/>
+<text x="16" y="26" font-size="16" font-weight="600" fill="#efefef">Generation speed on a Radeon 780M (32 GB DDR5-5600)</text>
+<text x="16" y="46" font-size="12" fill="#9c9c9c">tokens/s through the API, mean of code / prose / short-answer prompts · llama.cpp b13527, Mesa 26.3</text>
+<text x="16" y="64" font-size="12" fill="#9c9c9c">spot-check column = GSM8K math /40, coding tasks /12, tool calls /8 (— = not checked)</text>
+<line x1="250.0" y1="78" x2="250.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="250.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="358.0" y1="78" x2="358.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="358.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">20</text>
+<line x1="466.0" y1="78" x2="466.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="466.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">40</text>
+<line x1="574.0" y1="78" x2="574.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="574.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">60</text>
+<line x1="682.0" y1="78" x2="682.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="682.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">80</text>
+<line x1="790.0" y1="78" x2="790.0" y2="384" stroke="#383838" stroke-width="1"/>
+<text x="790.0" y="400" font-size="11" text-anchor="middle" fill="#9c9c9c">100</text>
+<text x="798" y="72" font-size="11" fill="#9c9c9c">spot-check</text>
+<text x="240" y="103.0" font-size="12.5" text-anchor="end" fill="#efefef">Gemma 4 E2B + MTP</text>
+<path d="M250,90.0 H731.1 Q735.1,90.0 735.1,94.0 V104.0 Q735.1,108.0 731.1,108.0 H250 Z" fill="#338ced"><title>Gemma 4 E2B + MTP: 89.8 / 82.4 / 97.3 tok/s</title></path>
+<text x="741.1" y="103.0" font-size="12" fill="#efefef">90</text>
+<text x="798" y="103.0" font-size="12" fill="#9c9c9c">36/10/7</text>
+<text x="240" y="133.0" font-size="12.5" text-anchor="end" fill="#efefef">LFM2.5-8B-A1B IQ3_XXS</text>
+<path d="M250,120.0 H692.8 Q696.8,120.0 696.8,124.0 V134.0 Q696.8,138.0 692.8,138.0 H250 Z" fill="#338ced"><title>LFM2.5-8B-A1B IQ3_XXS: 81.7 / 83.3 / 83.2 tok/s</title></path>
+<text x="702.8" y="133.0" font-size="12" fill="#efefef">83</text>
+<text x="798" y="133.0" font-size="12" fill="#9c9c9c">37/9/6</text>
+<text x="240" y="163.0" font-size="12.5" text-anchor="end" fill="#efefef">LFM2.5-8B-A1B Q4_K_M</text>
+<path d="M250,150.0 H608.7 Q612.7,150.0 612.7,154.0 V164.0 Q612.7,168.0 608.7,168.0 H250 Z" fill="#338ced"><title>LFM2.5-8B-A1B Q4_K_M: 65.3 / 68.5 / 67.7 tok/s</title></path>
+<text x="618.7" y="163.0" font-size="12" fill="#efefef">67</text>
+<text x="798" y="163.0" font-size="12" fill="#9c9c9c">37/12/6</text>
+<text x="240" y="193.0" font-size="12.5" text-anchor="end" fill="#efefef">Gemma 4 E4B + MTP</text>
+<path d="M250,180.0 H526.1 Q530.1,180.0 530.1,184.0 V194.0 Q530.1,198.0 526.1,198.0 H250 Z" fill="#338ced"><title>Gemma 4 E4B + MTP: 56.3 / 47.8 / 51.5 tok/s</title></path>
+<text x="536.1" y="193.0" font-size="12" fill="#efefef">52</text>
+<text x="798" y="193.0" font-size="12" fill="#9c9c9c">38/12/8</text>
+<text x="240" y="223.0" font-size="12.5" text-anchor="end" fill="#efefef">LFM2.5-24B-A2B</text>
+<path d="M250,210.0 H492.1 Q496.1,210.0 496.1,214.0 V224.0 Q496.1,228.0 492.1,228.0 H250 Z" fill="#338ced"><title>LFM2.5-24B-A2B: 45.0 / 45.9 / 45.8 tok/s</title></path>
+<text x="502.1" y="223.0" font-size="12" fill="#efefef">46</text>
+<text x="798" y="223.0" font-size="12" fill="#9c9c9c">—</text>
+<text x="240" y="253.0" font-size="12.5" text-anchor="end" fill="#efefef">Gemma 4 26B-A4B + MTP</text>
+<path d="M250,240.0 H486.1 Q490.1,240.0 490.1,244.0 V254.0 Q490.1,258.0 486.1,258.0 H250 Z" fill="#338ced"><title>Gemma 4 26B-A4B + MTP: 45.2 / 42.1 / 46.1 tok/s</title></path>
+<text x="496.1" y="253.0" font-size="12" fill="#efefef">44</text>
+<text x="798" y="253.0" font-size="12" fill="#9c9c9c">—</text>
+<text x="240" y="283.0" font-size="12.5" text-anchor="end" fill="#efefef">Qwen3.6-35B-A3B fork + MTP</text>
+<path d="M250,270.0 H455.7 Q459.7,270.0 459.7,274.0 V284.0 Q459.7,288.0 455.7,288.0 H250 Z" fill="#338ced"><title>Qwen3.6-35B-A3B fork + MTP: 45.4 / 34.5 / 36.6 tok/s</title></path>
+<text x="465.7" y="283.0" font-size="12" fill="#efefef">39</text>
+<text x="798" y="283.0" font-size="12" fill="#9c9c9c">38/11/8</text>
+<text x="240" y="313.0" font-size="12.5" text-anchor="end" fill="#efefef">Qwen4-35B-A3B IQ3_XXS + MTP</text>
+<path d="M250,300.0 H434.1 Q438.1,300.0 438.1,304.0 V314.0 Q438.1,318.0 434.1,318.0 H250 Z" fill="#338ced"><title>Qwen4-35B-A3B IQ3_XXS + MTP: 38.1 / 33.3 / 33.1 tok/s</title></path>
+<text x="444.1" y="313.0" font-size="12" fill="#efefef">35</text>
+<text x="798" y="313.0" font-size="12" fill="#9c9c9c">—</text>
+<text x="240" y="343.0" font-size="12.5" text-anchor="end" fill="#efefef">Qwen3.6-35B-A3B Vulkan + MTP</text>
+<path d="M250,330.0 H415.6 Q419.6,330.0 419.6,334.0 V344.0 Q419.6,348.0 415.6,348.0 H250 Z" fill="#338ced"><title>Qwen3.6-35B-A3B Vulkan + MTP: 32.2 / 30.3 / 31.7 tok/s</title></path>
+<text x="425.6" y="343.0" font-size="12" fill="#efefef">31</text>
+<text x="798" y="343.0" font-size="12" fill="#9c9c9c">38/11/8</text>
+<text x="240" y="373.0" font-size="12.5" text-anchor="end" fill="#efefef">gpt-oss-20b</text>
+<path d="M250,360.0 H406.4 Q410.4,360.0 410.4,364.0 V374.0 Q410.4,378.0 406.4,378.0 H250 Z" fill="#338ced"><title>gpt-oss-20b: 29.3 / 29.9 / 29.9 tok/s</title></path>
+<text x="416.4" y="373.0" font-size="12" fill="#efefef">30</text>
+<text x="798" y="373.0" font-size="12" fill="#9c9c9c">—</text>
+<line x1="250" y1="78" x2="250" y2="384" stroke="#9c9c9c" stroke-width="1"/>
+<text x="520.0" y="420" font-size="11" text-anchor="middle" fill="#9c9c9c">tokens per second (higher is faster; people read ~5–8)</text>
+</svg>

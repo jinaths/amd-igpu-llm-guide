@@ -33,11 +33,13 @@ models:
     ttl: 1800
 
   "qwen4-35b":
-    # unsloth Qwen4-35B-A3B UD-IQ4_XS (20.5 GB + 11.5 GB n-gram table in split 2).
-    # The table stays on SSD (mmap + -ot ... =CPU). MTP draft 2: 34 / 28 / 28 tok/s, pp2048 429.
+    # ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_XXS (15.5 GB) + the 11.5 GB n-gram table as split 2
+    # (the table file is identical across quants: unsloth's UD-IQ4_XS split 2 works, saved as the
+    # matching -00002-of-00002 name). The table stays on SSD (mmap + -ot ... =CPU).
+    # MTP draft 2: 38 / 33 / 33 tok/s, pp2048 404 (unsloth UD-IQ4_XS: 34 / 28 / 30).
     # GGML_VK_PREFER_HOST_MEMORY=1 is REQUIRED with a small UMA carve-out: without it the driver
     # fills the 1 GB carve-out, logs "Couldn't update BO_VA (-12)" and the next load hangs until reboot.
-    cmd: ${server-mmap} -m /models/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 65536 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2
+    cmd: ${server-mmap} -m /models/qwen4/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf -c 65536 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2
     env:
       - "GGML_VK_PREFER_HOST_MEMORY=1"
     ttl: 1800
@@ -52,6 +54,40 @@ models:
   "gpt-oss-20b":
     # gpt-oss-20b MXFP4, full 128K context. EAGLE-3 and n-gram drafting gave no net gain. ~30 tok/s, pp2048 800-824.
     cmd: ${server} -m /models/gpt-oss-20b-MXFP4.gguf -c 131072
+    env:
+      - "RADV_PERFTEST=nogttspill"
+    ttl: 1800
+
+  # ---- Small models (round 4). All need far less memory; context can stay long. ----
+
+  "gemma-4-e2b":
+    # FAST: Gemma 4 E2B-it Q4_K_M (3.1 GB) + its MTP head file, draft 3.
+    # 90 / 82 / 97 tok/s with thinking on, pp2048 ~3245. Spot-check 36/40 math, 10/12 code, 7/8 tools.
+    cmd: ${server} -m /models/gemma-4-E2B-it-Q4_K_M.gguf -c 65536 -md /models/mtp-gemma-4-E2B-it.gguf --spec-type draft-mtp --spec-draft-n-max 3
+    env:
+      - "RADV_PERFTEST=nogttspill"
+    ttl: 1800
+
+  "gemma-4-e4b":
+    # SMALL BUT STRONG: Gemma 4 E4B-it Q4_K_M (5.0 GB) + MTP head, draft 3. 56 / 48 / 52 tok/s, pp2048 ~1008.
+    # Spot-check matched Qwen3.6-35B: 38/40 math, 12/12 code, 8/8 tools.
+    cmd: ${server} -m /models/gemma-4-E4B-it-Q4_K_M.gguf -c 65536 -md /models/mtp-gemma-4-E4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 3
+    env:
+      - "RADV_PERFTEST=nogttspill"
+    ttl: 1800
+
+  "lfm2.5-8b-fast":
+    # LiquidAI LFM2.5-8B-A1B unsloth UD-IQ3_XXS (3.3 GB), always thinks first. No drafter. 82 / 83 / 83 tok/s.
+    # Spot-check 37/40 math, 9/12 code, 6/8 tools. The Q4_K_M file is ~65-69 tok/s with 12/12 code.
+    cmd: ${server} -m /models/LFM2.5-8B-A1B-UD-IQ3_XXS.gguf -c 32768
+    env:
+      - "RADV_PERFTEST=nogttspill"
+    ttl: 1800
+
+  "lfm2.5-24b":
+    # LiquidAI LFM2.5-24B-A2B Q4_K_M (14.5 GB), always thinks first. 45 / 46 / 46 tok/s, pp2048 ~949.
+    # Its DSpark drafter was slower on Vulkan, so none.
+    cmd: ${server} -m /models/LFM2.5-24B-A2B-Q4_K_M.gguf -c 32768
     env:
       - "RADV_PERFTEST=nogttspill"
     ttl: 1800

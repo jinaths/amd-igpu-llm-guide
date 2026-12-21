@@ -44,3 +44,23 @@ Comparable numbers need the same method. If you contribute results, please use t
 | Drivers | Mesa 26.3.2 RADV (kisak PPA); earlier runs Mesa 25.2.8; ROCm 10.2 for HIP builds |
 | llama.cpp | b13527 (Vulkan, stock ROCm); AaronWangTT fork `7d6a820` |
 | Power / thermals | 45–56 W package under sustained load, 57–76 °C, no throttling seen |
+
+## Quality spot-check
+
+Speed alone picks broken models: a 2-bit quant or a 1B model can top the chart and fail half
+its answers. `scripts/qcheck.sh` runs a small, repeatable check through the same server:
+
+- **Math:** the first 40 GSM8K test problems (downloaded on first run), exact final-number match.
+- **Code:** 12 short Python tasks; the answer must pass the task's asserts when executed.
+- **Tools:** 8 prompts that should produce a correct OpenAI-style tool call.
+
+Settings: temperature 0.2, seed 1, 4 parallel slots (`-np 4`), up to 3,000 tokens per answer
+(`MAXTOK`). Run thinking models with thinking on, or they score far below their real level.
+An answer that runs past the token cap is scored wrong, which penalises long thinkers.
+
+```bash
+LLB=/opt/llama.cpp/build-vulkan/bin KW='{"enable_thinking": true}' \
+  ./scripts/qcheck.sh gemma-4-E2B-it-Q4_K_M.gguf "-md /models/mtp-gemma-4-E2B-it.gguf --spec-type draft-mtp --spec-draft-n-max 3"
+```
+
+Sixty items with one seed tells "usable" from "broken". It does not rank two close models.
