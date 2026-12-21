@@ -8,6 +8,8 @@ PORT = os.environ.get("PORT", "9999"); KW = json.loads(os.environ.get("KW", "{}"
 MAXTOK = int(os.environ.get("MAXTOK", "3000")); PAR = int(os.environ.get("PAR", "4"))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+TOK = []
+
 def chat(messages, tools=None):
     body = {"messages": messages, "max_tokens": MAXTOK, "temperature": 0.2, "seed": 1,
             "chat_template_kwargs": KW}
@@ -15,7 +17,8 @@ def chat(messages, tools=None):
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}/v1/chat/completions",
                                  json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
-        return json.load(r)["choices"][0]["message"]
+        d = json.load(r); TOK.append(d.get("usage", {}).get("completion_tokens", 0))
+        return d["choices"][0]["message"]
 
 def num(s):
     try: return float(s.replace(",", "").replace("$", "").strip().rstrip("."))
@@ -102,4 +105,5 @@ with cf.ThreadPoolExecutor(PAR) as ex:
     for k, fn, items in (("math", math_item, gsm), ("code", code_item, CODE), ("tools", tool_item, TOOLQ)):
         r = list(ex.map(fn, items))
         res[k] = f"{sum(bool(v) for v in r)}/{len(r)}"
+print("  completion tokens:", sum(TOK), "over", len(TOK), "requests")
 print("  quality:", "  ".join(f"{k} {v}" for k, v in res.items()))

@@ -54,6 +54,14 @@ models:
       - "GGML_VK_PREFER_HOST_MEMORY=1"
     ttl: 1800
 
+  "qwen4-35b-swift":
+    # Swift-Qwen4-35B-A3B (reasoning-efficient fine-tune): same speed as qwen4-35b, ~26% fewer thinking tokens.
+    # Split 2 is byte-identical to the base Qwen4 engram file: symlink it instead of downloading again.
+    cmd: ${server-mmap} -m /models/qwen4/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf -c 65536 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2
+    env:
+      - "GGML_VK_PREFER_HOST_MEMORY=1"
+    ttl: 1800
+
   "gemma-4-26b":
     # Gemma 4 26B-A4B QAT UD-Q4_K_XL + separate MTP head file (-md). Draft 2: 45 / 42 / 46 tok/s, pp2048 731-760.
     cmd: ${server} -m /models/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf -c 32768 -ctk q8_0 -ctv q8_0 -md /models/mtp-gemma-4-26B-A4B-it.gguf --spec-type draft-mtp --spec-draft-n-max 2
