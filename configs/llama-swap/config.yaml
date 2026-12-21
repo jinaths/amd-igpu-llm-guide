@@ -26,6 +26,15 @@ models:
       - "LD_LIBRARY_PATH=/opt/rocm/core-10.2/lib"
     ttl: 1800
 
+  "qwen3.6-35b-fast-sl":
+    # Same fork + the author's drafting settings: probabilistic drafting and a draft-vocabulary shortlist
+    # (rank file from the fork's scripts/spec-draft-shortlist.py), q8 KV, 64K context, 512 MB prompt cache.
+    # T0.6: ~56 / 42 / 34 tok/s; 20-min soak ~39 tok/s; leaves ~1.1 GB host RAM on a 32 GB box (UMA 2 GB).
+    cmd: /opt/llama-fast/build/bin/llama-server --port ${PORT} --host 127.0.0.1 -ngl 99 -t 8 --jinja -fa on -b 2048 -ub 1024 --cache-ram 512 -kvu -ctk q8_0 -ctv q8_0 -m /models/Qwen3.6-35B-A3B-MTP-UD-Q4_K_XL.gguf -c 65536 --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-sampling probabilistic --spec-draft-shortlist /models/drafters/qwen36-shortlist.txt --spec-draft-shortlist-n 32768
+    env:
+      - "LD_LIBRARY_PATH=/opt/rocm/core-10.2/lib"
+    ttl: 1800
+
   "qwen3.6-35b":
     # Stock Vulkan, 64K context. unsloth Qwen3.6-35B-A3B MTP UD-Q4_K_XL (22.9 GB, MTP head built in).
     # MTP draft 2: 35 / 30 / 32 tok/s (24.6 without MTP), pp2048 583.
