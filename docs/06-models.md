@@ -49,17 +49,18 @@ Speed numbers on these model cards are almost always from NVIDIA GPUs and do not
 
 ## Can anything reach 80 tok/s here?
 
-Not with a strong model, measured. Generation needs ~1 GB or less read per token for 80+,
-and drafters help less on MoE models than on dense ones.
+Yes, with a small model (thinking on, [full tables](../results/um880-780m.md#9-round-4-small-models-the-80-toks-hunt)):
 
-| Tried | Best result | Why not 80 |
-|---|---|---|
-| LFM2.5-8B-A1B (1.5B active) | **~67 tok/s**, no drafter | Fixed per-token overhead; its DSpark drafter slowed it down |
-| Qwen3.6-35B fork + DFlash2 | 53 code / 36 prose | 3B active; drafts on prose are rejected often |
-| Gemma 4 26B + MTP | 43–46 | 4B active |
-| LFM2.5-24B-A2B | 45–47 | 2.45B active; drafter slowed it |
+| Model | tok/s | Quality spot-check (math / code / tools) | Verdict |
+|---|---|---|---|
+| **Gemma 4 E2B + MTP head**, draft 3 | **82–97** | 36/40 · 10/12 · 7/8 | Best pick: fast and close to the 35B reference (38 · 11 · 8) |
+| LFM2.5-8B-A1B UD-IQ3_XXS | 82–83 | 37/40 · 9/12 · 6/8 | Runner-up; weaker tool calling |
+| LFM2.5-8B-A1B UD-Q2_K_XL | 91–94 | 32/40 · 8/12 · 6/8 | Fastest, visible quality loss |
+| Gemma 4 E4B + MTP head | 48–57 | 38/40 · 12/12 · 8/8 | Not 80, but matched the 35B reference |
 
-Realistic routes to 80+: a chip with more bandwidth (LPDDR5X-8000+, Strix Halo), or
-models with under ~1B active parameters.
+Why these work: Gemma E2B reads only ~2B effective parameters per token and its MTP head is
+accepted ~60% of the time; LFM2.5-8B-A1B has 1.5B active parameters and low-bit quants cut the
+bytes further. Dense 3–4B models (Qwen3.5-4B, Nanbeige4.3-3B, Nemotron Bolt E4B) stayed at
+40–60 even with good drafters.
 
 Measurements welcome: [CONTRIBUTING.md](../CONTRIBUTING.md).

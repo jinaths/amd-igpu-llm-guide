@@ -66,6 +66,8 @@ Sustained 20-minute load: 33.4 tok/s average with no throttling (45–56 W packa
 | LFM2.5-24B-A2B | 45 / 46 / 46 | Matches the tuned 35B models with no drafter, in 13.5 GB |
 | Arete-27B dense | 4.7 → 9–17 with DFlash2 | Dense models are bandwidth-bound; drafters help them most |
 
+**Round 4, small models at 80+** ([details](results/um880-780m.md#9-round-4-small-models-the-80-toks-hunt)): **Gemma 4 E2B + MTP head runs 82–97 tok/s with thinking on** and scored close to Qwen3.6-35B on a math/code/tool-call spot-check. LFM2.5-8B-A1B at UD-IQ3_XXS gives 82–83. Gemma 4 E4B + MTP matched the 35B model's spot-check score at ~50 tok/s.
+
 ---
 
 ## The ten things that mattered
@@ -209,6 +211,7 @@ scripts/
   build-llamacpp.sh           vulkan | rocm | fork builds
   bench-matrix.sh             llama-bench A/B across models (+ bench-parse.py)
   server-bench.sh             real API requests, incl. speculative decoding (+ client.py)
+  qcheck.sh                   quality spot-check: GSM8K math, coding asserts, tool calls (+ qcheck.py)
   sustained.sh                10–20 minute load test with memory logging
 configs/
   llama-swap/config.yaml      annotated per-model profiles
