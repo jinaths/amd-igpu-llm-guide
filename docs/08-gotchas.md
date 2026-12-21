@@ -40,8 +40,31 @@ then the next model load hangs in uninterruptible sleep (D state) in `drm_suball
 
 **Fix:** `GGML_VK_PREFER_HOST_MEMORY=1` for that model only (in llama-swap: the profile's
 `env`). VRAM use then stays ~80 MB and loads are clean. `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1`
-alone was not enough. A bigger UMA carve-out (2–4 GB) might also fix it (not tested).
-The variable costs other models 3–6% prompt speed, so don't set it globally.
+alone was not enough. The variable costs other models 3–6% prompt speed, so don't set it globally.
+
+**Alternative fix (tested 2026-12-21):** set the BIOS UMA frame buffer to **2 GB**. Qwen4 then loads
+cleanly without the variable (3 loads, no BO_VA errors) and is ~2% faster, but the host has 1 GB
+less RAM for everything else. Pick one: 1 GB UMA + the variable, or 2 GB UMA without it.
+
+## `dmesg` inside an unprivileged LXC returns nothing
+
+`dmesg: read kernel buffer failed: Operation not permitted`, so a script that counts
+`BO_VA` or amdgpu errors inside the container always reports 0. Check the kernel log on the
+Proxmox host.
+
+## `LD_LIBRARY_PATH` doesn't switch the fork to another ROCm
+
+`libggml-hip.so` is linked with an RPATH (not RUNPATH) pointing at the ROCm it was built
+against, and RPATH wins over `LD_LIBRARY_PATH`. Check with `ldd`. To A/B another ROCm,
+copy the `bin` folder and `patchelf --force-rpath --set-rpath <copy>:<other-rocm>/lib` on
+every `.so` and `llama-server` in the copy.
+
+## GUI hardware monitors can crash the GPU
+
+Tools that poll the SMU's power and temperature sensors through sysfs/hwmon during
+GPU compute can stall the SMU on Phoenix APUs and cause amdgpu ring timeouts (reported in
+[llama.cpp #32165](https://github.com/ggml-org/llama.cpp/discussions/32165)). Use `amd-smi`
+or `nvtop`.
 
 ## Qwen4 needs its n-gram table kept off the GPU
 

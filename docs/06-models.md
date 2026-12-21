@@ -12,17 +12,19 @@ Generation tok/s through the API, code / prose / short answer. Quality = a 60-it
 | Pick for | Model (file) | Disk | Gen tok/s | Prompt pp2048 | Quality math / code / tools | Context |
 |---|---|---|---|---|---|---|
 | **Best answers** (default) | Qwen3.6-35B-A3B MTP UD-Q4_K_XL, gfx1103 fork, MTP n3 | 22.9 GB | **45 / 35 / 37** | 964 | 38 / 11 / 8 ¹ | 32K |
+| **Best answers, fastest** | same file, gfx1103 fork + probabilistic drafting + draft-vocab shortlist, q8 KV | 22.9 GB | **54–57 / 42–44 / 34** (T0.6) | 964 | 38 / 10 / 8 | 64K |
 | Best answers, long context | same file, Vulkan, MTP n2 | 22.9 GB | 32 / 30 / 32 | 584 | 38 / 11 / 8 | 64K |
-| Newest big MoE | Qwen4-35B-A3B GSQ-RCO IQ3_XXS + n-gram table, MTP n2 | 15.5 + 11.5 GB | 38 / 33 / 33 | 404 | — | 64K |
-| Fast and smart | Gemma 4 26B-A4B QAT UD-Q4_K_XL + MTP head, n2 | 14.5 GB | 45 / 42 / 46 | 731 | — | 32K |
+| Newest big MoE | Qwen4-35B-A3B GSQ-RCO IQ3_XXS + n-gram table, MTP n2 | 15.5 + 11.5 GB | 38 / 33 / 33 | 404 | 39 / 12 / 7 | 64K |
+| Fast and smart | Gemma 4 26B-A4B QAT UD-Q4_K_XL + MTP head, n2 | 14.5 GB | 45 / 42 / 46 | 731 | 28 / 11 / 8 ² | 32K |
 | **Small but strong** | Gemma 4 E4B-it Q4_K_M + MTP head, n3 | 5.1 GB | 56 / 48 / 52 | 1008 | **38 / 12 / 8** | 64K |
 | **80+ tok/s** | Gemma 4 E2B-it Q4_K_M + MTP head, n3 | 3.2 GB | **90 / 82 / 97** | 3245 | 36 / 10 / 7 | 64K |
 | **80+ tok/s**, no drafter | LFM2.5-8B-A1B UD-IQ3_XXS (always thinks) | 3.3 GB | 82 / 83 / 83 | 1483 | 37 / 9 / 6 | 32K |
 | Small thinker, better code | LFM2.5-8B-A1B Q4_K_M | 5.2 GB | 65 / 69 / 68 | 1659 | 37 / 12 / 6 | 32K |
-| Mid-size thinker | LFM2.5-24B-A2B Q4_K_M | 14.5 GB | 45 / 46 / 46 | 949 | — | 32K |
-| Longest context | gpt-oss-20b MXFP4 | 12.1 GB | 29 / 30 / 30 | 800 | — | 128K |
+| Mid-size thinker | LFM2.5-24B-A2B Q4_K_M | 14.5 GB | 45 / 46 / 46 | 949 | 39 / 11 / 8 | 32K |
+| Longest context | gpt-oss-20b MXFP4 | 12.1 GB | 29 / 30 / 30 | 800 | 40 / 12 / 8 | 128K |
 
 ¹ Spot-checked on the Vulkan build (same weights). Small models were run with thinking on.
+² Gemma 4 26B's low math score may be long thinking answers cut at the 3,000-token cap rather than wrong answers (unverified). Big models spot-checked 2026-12-21 with thinking on; gpt-oss at reasoning effort medium.
 
 Everything tested and why it was or wasn't kept: [results §10](../results/um880-780m.md#10-final-lineup-and-every-variant-tested).
 

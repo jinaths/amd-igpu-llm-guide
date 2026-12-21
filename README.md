@@ -81,11 +81,12 @@ math problems, 12 coding tasks run against asserts, 8 tool-call prompts
 | If you want | Run | Gen tok/s | Spot-check | Disk |
 |---|---|---|---|---|
 | The best answers | Qwen3.6-35B-A3B + MTP (gfx1103 fork; Vulkan for 64K context) | 45 / 35 / 37 | 38 / 11 / 8 | 22.9 GB |
-| A strong all-rounder with RAM to spare | Gemma 4 26B-A4B + MTP head | 45 / 42 / 46 | — | 14.5 GB |
+| The best answers, fastest | same, fork + **draft-vocab shortlist** + probabilistic drafting, 64K | **54–57 / 42–44 / 34** | 38 / 10 / 8 | 22.9 GB |
+| A strong all-rounder with RAM to spare | Gemma 4 26B-A4B + MTP head | 45 / 42 / 46 | 28 / 11 / 8 | 14.5 GB |
 | Big-model quality in 5 GB | **Gemma 4 E4B + MTP head** | 56 / 48 / 52 | **38 / 12 / 8** | 5.1 GB |
 | **80+ tok/s** that is still smart | **Gemma 4 E2B + MTP head**, draft 3 | **90 / 82 / 97** | 36 / 10 / 7 | 3.2 GB |
 | 80+ with no drafter | LFM2.5-8B-A1B UD-IQ3_XXS (always thinks) | 82 / 83 / 83 | 37 / 9 / 6 | 3.3 GB |
-| The longest context | gpt-oss-20b (128K) | 29 / 30 / 30 | — | 12.1 GB |
+| The longest context | gpt-oss-20b (128K) | 29 / 30 / 30 | 40 / 12 / 8 | 12.1 GB |
 
 The small models were checked with thinking on. The spot-check is a sanity check, not a
 benchmark: 60 items, one seed. Every variant tested and why each was kept or dropped:
@@ -309,6 +310,8 @@ configs/
 | [likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU](https://github.com/likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU) | ROCm libraries for the 780M on Windows | Windows + ROCm |
 | [isc30/ryzen-gpu-passthrough-proxmox](https://github.com/isc30/ryzen-gpu-passthrough-proxmox) | 680M/780M passthrough to a Proxmox **VM** | You need a VM; this repo uses an LXC container instead |
 | [busterwood/shifter-780m](https://github.com/busterwood/shifter-780m) | A custom Vulkan inference engine for the 780M | Trying a non-llama.cpp engine |
+| [llama.cpp #33416](https://github.com/ggml-org/llama.cpp/discussions/33416) / [fork README](https://github.com/AaronWangTT/llama.cpp/blob/QWen3.6-35B-A3B-Fast/QWEN36-FAST.md) | gfx1103 HIP kernels for Qwen3.6-35B on an 8845HS, by the fork's author | Deepest 780M tuning write-up; depth tables to 105K |
+| [llama.cpp #32165](https://github.com/ggml-org/llama.cpp/discussions/32165) | 780M ROCm vs Vulkan, 128 GB box, models to 90B | You have more RAM and want bigger MoEs |
 | [Gygeek/Framework-strix-halo-llm-setup](https://github.com/Gygeek/Framework-strix-halo-llm-setup) | BIOS, GTT, ROCm on a Framework Strix Halo | Framework Desktop owners |
 
 ## Credits
