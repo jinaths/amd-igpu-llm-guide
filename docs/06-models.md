@@ -37,6 +37,9 @@ A dense model reads **all** its weights per token. A 27B dense model at Q4_K_M (
 is bandwidth-limited to roughly 4–5 tok/s on this RAM, whatever the flags. Dense models
 make sense here only if they are small (≤ 9B) or if their quality is worth waiting for.
 
+Measured example: Muse Glimmer 1.5 30B (dense) at 3 bits runs at 7.8 tok/s, or 11-12 with its DFlash-2 drafter.
+It passed our quality check about as well as Qwen4-35B-A3B but took 6x as long. Details: [results, section 14](../results/um880-780m.md).
+
 ## Modified variants of the 35B-A3B models: what can actually change speed
 
 There are hundreds of modified uploads of each popular model. Sorted by whether they can
