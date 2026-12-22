@@ -173,7 +173,7 @@ models:
 To see this yourself: llama-swap keeps recent requests. `GET /api/metrics/activity` lists them, and
 `GET /api/captures/{capture_id}` returns the full body, including the tool definitions.
 
-**Turning the tools off:** in Open WebUI, Settings → Admin → Models → pick the model → Capabilities → untick the
+**Turning the tools off:** in Open WebUI, Settings → Admin → Models → pick the model → Features → untick the
 **Builtin Tools** capability (stored as `capabilities.builtin_tools: false` on the model). It is per model.
 The model then loses chat search, notes, calendar, canvas and memory tools inside chats.
 
