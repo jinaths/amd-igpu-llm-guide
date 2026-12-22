@@ -137,3 +137,38 @@ server with a virtualenv made from `terminal/requirements.txt`, a tokenizer pack
 through the server: the bare engine showed 40 / 34 tok/s on Qwen4, the server 38 / 31. Its docs
 discuss `amdgpu.cwsr_enable=0` for GPU resets on this chip; we ran without it and saw none in these
 short tests. Numbers: [results section 13](../results/um880-780m.md).
+
+## Open WebUI makes a simple question take minutes
+
+Measured 2026-12-21, Open WebUI 0.14.3, Qwen3.6-35B, one 468-character question: about 4 minutes to
+the end of the answer, at a healthy 46 tok/s. Where it went:
+
+| Request | Prompt tokens | Output tokens | Duration |
+|---|---|---|---|
+| Chat title (runs at the same time as the answer) | 377 | 976 | 68 s, including model load |
+| **The question** | **11,174** | **10,071, mostly thinking (204 s)** | 252 s, including model load |
+| Follow-up suggestions (after the answer) | 724 | 2,502 | 52 s |
+| Chat tags (after the answer) | 999 | 2,560 | 61 s |
+
+- **Thinking:** the model thinks by default, on the background jobs too. A no-thinking variant in
+  llama-swap fixes both; it shares the loaded process, so switching costs nothing. A small math
+  question took 2.3 s without thinking and 7–16 s with it.
+- **11,051 of the 11,174 prompt tokens were 32 built-in tool definitions**; the question and chat
+  template were 123. The largest are `manage_canvas` (1,485), `manage_artifact` (1,423),
+  `manage_automation` (1,384), `manage_note` (729), `manage_calendar_event` (553) and `manage_model`
+  (511). They cost about 13 s on the first message.
+
+```yaml
+includeAliasesInList: true
+models:
+  "qwen3.6-35b-fast-sl":
+    # cmd as usual
+    filters:
+      setParamsByID:
+        "qwen3.6-35b-nothink":
+          chat_template_kwargs:
+            enable_thinking: false
+```
+
+To see this yourself: llama-swap keeps recent requests. `GET /api/metrics/activity` lists them, and
+`GET /api/captures/{capture_id}` returns the full body, including the tool definitions.

@@ -6,6 +6,7 @@
 # generation tok/s for code / prose / short prompts through the API (see results/).
 # Adjust paths, context sizes and which models you keep. Re-measure on your own box.
 healthCheckTimeout: 300
+includeAliasesInList: true
 
 macros:
   # --load-mode none: copy weights into GPU-visible memory instead of mmap (no page-cache double use).
@@ -25,6 +26,12 @@ models:
     env:
       - "LD_LIBRARY_PATH=/opt/rocm/core-10.2/lib"
     ttl: 1800
+    # Same loaded process with thinking off; a good default for chat front ends.
+    filters:
+      setParamsByID:
+        "qwen3.6-35b-nothink":
+          chat_template_kwargs:
+            enable_thinking: false
 
   "qwen3.6-35b-fast":
     # EXPERIMENTAL fork build (AaronWangTT/llama.cpp, branch QWen3.6-35B-A3B-Fast), ROCm 10.2 HIP,
