@@ -128,3 +128,12 @@ pages are host kernel memory, not charged to the container. Watch host memory
 - 30-second benchmarks: run 10–20 minutes before trusting a number. Laptops with 780Ms have
   been reported to fall from 22–30 to 11–17 tok/s after ~8 minutes. The reference mini PC
   stayed flat (45–56 W package, 57–76 °C).
+
+## PolyStrata on gfx1103: what it took
+
+Built from commit e61f117 against ROCm 10.2 in about 8 minutes; all experts fit in GPU memory. Run its
+server with a virtualenv made from `terminal/requirements.txt`, a tokenizer pack made with
+`terminal/tools/strata_tokenizer.py --gguf MODEL --out DIR`, and `--window 5` for Qwen4. Benchmark
+through the server: the bare engine showed 40 / 34 tok/s on Qwen4, the server 38 / 31. Its docs
+discuss `amdgpu.cwsr_enable=0` for GPU resets on this chip; we ran without it and saw none in these
+short tests. Numbers: [results section 13](../results/um880-780m.md).

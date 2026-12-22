@@ -58,6 +58,7 @@ speed from `llama-bench` pp2048). Full tables and methodology: [results/um880-78
 | **Qwen3.6-35B-A3B** | 22.9 GB | 23 / 24 / 24 | **45 / 35 / 37** | 964 | gfx1103 fork build + MTP draft 3 |
 | **Gemma 4 26B-A4B** | 14.3 GB | ~32 | **45 / 42 / 46** | 760 | MTP head file, draft 2; flash attention + batch 2048 |
 | Qwen4-35B-A3B | 15.5 GB (+11.5 GB table on SSD) | 22 / 23 / 22 | 38 / 33 / 33 | 404 | GSQ-RCO IQ3_XXS quant + MTP draft 2; one env var to stop a driver hang |
+| Inkling 2 Mini 26B | 11.4 GB (+0.5 GB drafter) | 21 / 21 / 21 | 25 / 21 / 23 | 248 | GSQ-RCO IQ3_S + DFlash2 draft 3; looped layers make it slow for its size |
 | gpt-oss-20b | 12.1 GB | 29 / 30 / 30 | ~30 | 824 | Mesa 26.3 (+15% prompt); speculation didn't help |
 
 Gains along the way, Qwen3.6-35B as the example:
@@ -281,6 +282,9 @@ configs/
 | A newer third-party Gemma 4 MTP drafter (oneiron-dev) | Slower than unsloth's on this box |
 | Very long contexts on the 35B models (256K) | Runs the host out of RAM |
 | Strata engine | Built for models bigger than GPU memory; slower here, Qwen4 loader failed |
+| PolyStrata engine (`strata-poly`) | Runs on gfx1103. Same writing speed as llama.cpp on Qwen4 (prompt reading ~50% faster), slower than the fork on Qwen3.6 |
+| DSpark drafter on Inkling 2 Mini | Slower than no drafter at every depth tested |
+| 2-bit GSQ Qwen3.6 (no MTP head) | 26–27 tok/s: smaller file, but losing MTP costs more |
 | `GGML_VK_FORCE_MMVQ` | No change |
 | 2-bit quants to chase speed (LFM2.5-8B UD-Q2_K_XL) | 91–94 tok/s, but the spot-check fell from 37/12/6 to 32/8/6 |
 | Tiny models (LFM2.5-1.2B, Qwen3.5-2B) | 70–100 tok/s, but 6/40 and 18/40 on math |

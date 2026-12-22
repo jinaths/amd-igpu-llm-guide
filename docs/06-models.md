@@ -15,6 +15,7 @@ Generation tok/s through the API, code / prose / short answer. Quality = a 60-it
 | **Best answers, fastest** | same file, gfx1103 fork + probabilistic drafting + draft-vocab shortlist, q8 KV | 22.9 GB | **54–57 / 42–44 / 34** (T0.6) | 964 | 38 / 10 / 8 | 64K |
 | Best answers, long context | same file, Vulkan, MTP n2 | 22.9 GB | 32 / 30 / 32 | 584 | 38 / 11 / 8 | 64K |
 | Newest big MoE | Qwen4-35B-A3B GSQ-RCO IQ3_XXS + n-gram table, MTP n2 | 15.5 + 11.5 GB | 38 / 33 / 33 | 404 | 39 / 12 / 7 | 64K |
+| Second opinion (slow) | Inkling 2 Mini GSQ-RCO IQ3_S, DFlash2 n3 | 11.4 + 0.5 GB | 25 / 21 / 23 | 248 | 40 / 12 / 7 (thinking on) | 64K |
 | Fast and smart | Gemma 4 26B-A4B QAT UD-Q4_K_XL + MTP head, n2 | 14.5 GB | 45 / 42 / 46 | 731 | 28 / 11 / 8 ² | 32K |
 | **Small but strong** | Gemma 4 E4B-it Q4_K_M + MTP head, n3 | 5.1 GB | 56 / 48 / 52 | 1008 | **38 / 12 / 8** | 64K |
 | **80+ tok/s** | Gemma 4 E2B-it Q4_K_M + MTP head, n3 | 3.2 GB | **90 / 82 / 97** | 3245 | 36 / 10 / 7 | 64K |
