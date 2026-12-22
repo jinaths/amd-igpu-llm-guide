@@ -70,3 +70,21 @@ bytes further. Dense 3–4B models (Qwen3.5-4B, Nanbeige4.3-3B, Nemotron Bolt E4
 40–60 even with good drafters.
 
 Measurements welcome: [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Published rankings vs Claude Sonnet 5.5 (2026-12-21)
+
+[LLM Stats](https://llm-stats.com/models/compare/claude-sonnet-5-5-vs-qwen4-35b-a3b) overall score and rank, read 2026-12-21 (scores drift). They rate the original models, not the compressed files run here. "—" = not listed.
+
+| Model | Score | Rank | Reasoning | Coding | Agents |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 55.1 | 9 | 53.8 | 41.3 | 39.3 |
+| Qwen4-35B-A3B | 39.1 | 104 | 37.0 | 22.0 | 25.8 |
+| Inkling 2 Mini | 38.1 | 108 | 37.7 | 25.4 | 22.0 |
+| Qwen3.6-35B-A3B | 30.6 | 173 | 31.5 | 16.8 | 9.3 |
+| Gemma 4 26B-A4B | 28.2 | 194 | 27.9 | — | 10.9 |
+| gpt-oss-20b | 16.6 | 293 | 14.3 | — | — |
+| Gemma 4 E4B | 12.0 | 324 | 11.8 | — | 0.0 |
+| Gemma 4 E2B | 5.3 | 372 | 4.2 | — | -6.1 |
+| Swift-Qwen4, LFM2.5-24B, LFM2.5-8B | — | — | — | — | — |
+
+Scores rest on different numbers of tests (Qwen4 8, Inkling 29, Qwen3.6 49, Sonnet 45), so close scores are not a reliable order.
